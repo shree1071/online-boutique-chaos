@@ -1,0 +1,25 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: online-boutique-shipping-partition
+  namespace: boutique
+  labels:
+    app.kubernetes.io/part-of: online-boutique
+    chaos.fulcrum.dev/suite: "true"
+spec:
+  action: partition
+  mode: all
+  selector:
+    namespaces:
+      - boutique
+    labelSelectors:
+      app: shippingservice
+  direction: both
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - boutique
+      labelSelectors:
+        app: checkoutservice
+  duration: "5m"

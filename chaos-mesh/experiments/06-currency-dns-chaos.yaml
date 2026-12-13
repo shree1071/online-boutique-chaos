@@ -1,0 +1,19 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: DNSChaos
+metadata:
+  name: online-boutique-currency-dns-error
+  namespace: boutique
+  labels:
+    app.kubernetes.io/part-of: online-boutique
+    chaos.fulcrum.dev/suite: "true"
+spec:
+  action: error
+  mode: all
+  patterns:
+    - currencyservice*
+  selector:
+    namespaces:
+      - boutique
+    labelSelectors:
+      app: checkoutservice
+  duration: "5m"

@@ -1,0 +1,29 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: online-boutique-checkout-payment-delay
+  namespace: boutique
+  labels:
+    app.kubernetes.io/part-of: online-boutique
+    chaos.fulcrum.dev/suite: "true"
+spec:
+  action: delay
+  mode: all
+  selector:
+    namespaces:
+      - boutique
+    labelSelectors:
+      app: checkoutservice
+  delay:
+    latency: "450ms"
+    correlation: "100"
+    jitter: "50ms"
+  direction: to
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - boutique
+      labelSelectors:
+        app: paymentservice
+  duration: "5m"

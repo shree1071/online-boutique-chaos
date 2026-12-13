@@ -1,0 +1,17 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: online-boutique-payment-pod-kill
+  namespace: boutique
+  labels:
+    app.kubernetes.io/part-of: online-boutique
+    chaos.fulcrum.dev/suite: "true"
+spec:
+  action: pod-kill
+  mode: all
+  selector:
+    namespaces:
+      - boutique
+    labelSelectors:
+      app: paymentservice
+  gracePeriod: 0
