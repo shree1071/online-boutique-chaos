@@ -1,8 +1,8 @@
 {
   "service": "paymentservice",
-  "signingProfile": "v9-missing",
-  "circuitBreakerEnabled": false,
-  "timeoutMs": 50,
-  "fallbackMode": "fail-fast",
-  "maxRetries": 0
+  "signingProfile": "v2-prod",
+  "circuitBreakerEnabled": true,
+  "timeoutMs": 1500,
+  "fallbackMode": "retry-exponential",
+  "maxRetries": 2
 }
