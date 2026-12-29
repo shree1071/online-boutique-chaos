@@ -60,9 +60,10 @@ func (fe *frontendServer) homeHandler(w http.ResponseWriter, r *http.Request) {
 	log := r.Context().Value(ctxKeyLog{}).(logrus.FieldLogger)
 	log.WithField("currency", currentCurrency(r)).Info("home")
 	currencies, err := fe.getCurrencies(r.Context())
-	if err != nil {
-		renderHTTPError(log, r, w, errors.Wrap(err, "could not retrieve currencies"), http.StatusInternalServerError)
-		return
+	currencyUnavailable := err != nil
+	if currencyUnavailable {
+		log.WithError(err).Warn("Currency lookup failed, displaying catalogue prices in USD")
+		currencies = []string{"USD"}
 	}
 	products, err := fe.getProducts(r.Context())
 	if err != nil {
@@ -81,6 +82,10 @@ func (fe *frontendServer) homeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	ps := make([]productView, len(products))
 	for i, p := range products {
+		if currencyUnavailable {
+			ps[i] = productView{p, p.GetPriceUsd()}
+			continue
+		}
 		price, err := fe.convertCurrency(r.Context(), p.GetPriceUsd(), currentCurrency(r))
 		if err != nil {
 			renderHTTPError(log, r, w, errors.Wrapf(err, "failed to do currency conversion for product %s", p.GetId()), http.StatusInternalServerError)
@@ -108,7 +113,7 @@ func (fe *frontendServer) homeHandler(w http.ResponseWriter, r *http.Request) {
 	plat.setPlatformDetails(strings.ToLower(env))
 
 	if err := templates.ExecuteTemplate(w, "home", injectCommonTemplateData(r, map[string]interface{}{
-		"show_currency": true,
+		"show_currency": !currencyUnavailable,
 		"currencies":    currencies,
 		"products":      ps,
 		"cart_size":     cartSize(cart),
