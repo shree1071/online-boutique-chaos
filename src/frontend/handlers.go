@@ -70,9 +70,11 @@ func (fe *frontendServer) homeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cart, err := fe.getCart(r.Context(), sessionID(r))
+	message := frontendMessage
 	if err != nil {
-		renderHTTPError(log, r, w, errors.Wrap(err, "could not retrieve cart"), http.StatusInternalServerError)
-		return
+		log.WithError(err).Warn("Cart lookup failed, hiding the item count")
+		cart = nil
+		message = "Cart temporarily unavailable. You can still browse products."
 	}
 
 	type productView struct {
@@ -112,6 +114,7 @@ func (fe *frontendServer) homeHandler(w http.ResponseWriter, r *http.Request) {
 		"currencies":    currencies,
 		"products":      ps,
 		"cart_size":     cartSize(cart),
+		"frontendMessage": message,
 		"banner_color":  os.Getenv("BANNER_COLOR"), // illustrates canary deployments
 		"ad":            fe.chooseAd(r.Context(), []string{}, log),
 	})); err != nil {
